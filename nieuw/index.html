@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>LoopNova Dashboard</title>
+<link rel="icon" href="../logo.png">
+<style>
+:root{--g:#263328;--g2:#33443a;--o:#6D7F48;--l:#A8C688;--b:#BC8E4A;--b2:#d6b37c;--sand:#E9E6DD;--bg:#F7F6F2;--line:#efece4;--mut:#6c766d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--sand)}
+body{padding:16px;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--g);overflow-x:clip}
+.num{font-variant-numeric:tabular-nums}
+#slot{display:none}
+#login{min-height:90vh;display:flex;align-items:center;justify-content:center}
+.lg{background:#fff;border-radius:14px;padding:30px 28px;width:min(380px,100%);box-shadow:0 6px 24px rgba(38,51,40,.12);border-top:5px solid var(--o);text-align:center}
+.lg img{height:60px}.lg h1{font-size:20px;margin:12px 0 2px}.lg p{font-size:13px;color:#5b665c;margin:0 0 18px}
+.lg input[type=password]{width:100%;padding:11px 12px;border:1px solid #cfcbc0;border-radius:8px;font:inherit;font-size:16px}
+.lg label{display:flex;gap:8px;align-items:center;font-size:13px;margin:12px 0;color:#3d4a3f}
+.lg button{width:100%;padding:12px;border:0;border-radius:8px;background:var(--g);color:#fff;font:600 15px inherit;font-family:inherit;cursor:pointer}
+.lg button:disabled{opacity:.6}.lg .fout{color:#a4472f;font-size:13px;min-height:18px;margin-top:10px}
+.ln{background:var(--bg);border-radius:12px;overflow:hidden;max-width:1240px;margin:auto}
+.head{background:#fff;display:flex;align-items:center;gap:16px;padding:14px 22px;border-bottom:3px solid var(--o)}
+.head img{height:36px}.head .tt b{font-size:20px;display:block;line-height:1.15}.head .tt span{font-size:11px;letter-spacing:3px;color:var(--o);font-weight:600}
+.head .r{margin-left:auto;text-align:right;font-size:12px;color:#5b665c;line-height:1.6}.head .r a{color:var(--o);font-weight:600}
+.tabs{display:flex;gap:6px;padding:12px 22px 0;background:#fff;overflow-x:auto;scrollbar-width:none}
+.tabs a{background:var(--sand);padding:10px 16px;border-radius:8px 8px 0 0;font-weight:600;font-size:13.5px;white-space:nowrap;color:var(--g);text-decoration:none;transition:background .2s}
+.tabs a:hover{background:#dfdbcf}.tabs a.on{background:var(--g);color:#fff}.tabs a:focus-visible{outline:2px solid var(--o);outline-offset:2px}
+.pg{padding:22px}
+.card{background:#fff;border-radius:12px;padding:16px 18px;box-shadow:0 1px 2px rgba(38,51,40,.08)}
+.card h2{margin:0 0 2px;font-size:16px}.card .s{font-size:12.5px;color:var(--mut);margin-bottom:8px}
+.hero{background:var(--g);color:#fff;border-radius:14px;padding:24px 26px;display:grid;gap:24px;align-items:center;position:relative;overflow:hidden}
+.hero:before{content:"";position:absolute;right:-120px;top:-120px;width:380px;height:380px;border-radius:50%;background:radial-gradient(circle,rgba(168,198,136,.18),transparent 70%);pointer-events:none}
+.hero h1{margin:0 0 6px;font-size:13px;letter-spacing:2px;color:var(--l);font-weight:700;text-transform:uppercase}
+.hero .big{font-size:46px;font-weight:800;line-height:1}.hero .big small{font-size:18px;font-weight:600;color:#cfd8c4}
+.hero .t{font-size:28px;font-weight:800;line-height:1.15;margin:0 0 6px}.hero .t em{font-style:normal;color:var(--l)}
+.hero p{margin:10px 0 0;font-size:14.5px;line-height:1.5;color:#e6ecdf}.hero p b{color:#fff}
+.hk{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}
+.hk>div,.bigcard{background:var(--g2);border-radius:12px;padding:12px 14px;transition:background .2s,transform .2s}
+.hk>div:hover,.bigcard:hover{background:#3d5145;transform:translateY(-2px)}
+.hk span,.bigcard span{display:block;font-size:11px;letter-spacing:.4px;text-transform:uppercase;color:var(--l);font-weight:700}.hk b{font-size:22px}
+.bigcard{padding:18px 20px}.bigcard b{display:block;font-size:32px;margin:6px 0}.bigcard em{font-style:normal;font-size:12.5px;color:#cfd8c4}
+.mini{height:6px;background:#4a5c4f;border-radius:3px;margin-top:12px;overflow:hidden}.mini i{display:block;height:100%;width:0;background:var(--l);border-radius:3px;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:14px 0}
+.k{background:#fff;border-radius:12px;padding:16px 18px;box-shadow:0 1px 2px rgba(38,51,40,.08);transition:transform .2s,box-shadow .2s;animation:in .6s both}
+.k:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(38,51,40,.12)}
+.k:nth-child(2){animation-delay:.08s}.k:nth-child(3){animation-delay:.16s}.k:nth-child(4){animation-delay:.24s}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.k h3{margin:0;font-size:11.5px;letter-spacing:.5px;text-transform:uppercase;color:#5b665c;line-height:1.3;min-height:2.6em}
+.k b{display:block;font-size:24px;margin:2px 0 4px}.k em{font-style:normal;font-size:12px;color:var(--mut)}.k .up{color:#4F7E68;font-weight:700}.k .dn{color:#a4472f;font-weight:700}
+.k svg{display:block;width:100%;height:30px;margin-top:8px}
+.row{display:grid;gap:14px;margin-top:14px}.c2{grid-template-columns:1.6fr 1fr}.c2b{grid-template-columns:1.35fr 1fr}.c11{grid-template-columns:1fr 1fr}.c3{grid-template-columns:1fr 1.3fr}
+.rv{opacity:0;transform:translateY(16px);transition:opacity .7s,transform .7s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+svg.ch{width:100%;display:block;touch-action:pan-y}
+.seg{display:inline-flex;background:var(--line);border-radius:9px;padding:3px;gap:2px;float:right;margin-top:-4px}
+.seg button{all:unset;cursor:pointer;font-size:12.5px;font-weight:600;padding:8px 12px;border-radius:7px;color:#5b665c}.seg button.on{background:#fff;color:var(--g);box-shadow:0 1px 3px rgba(0,0,0,.1)}.seg button:focus-visible{outline:2px solid var(--o)}
+.lgd{display:flex;gap:16px;font-size:12.5px;color:#5b665c;flex-wrap:wrap;margin-top:6px}.lgd i{display:inline-block;width:14px;height:4px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.hb{display:grid;gap:12px;margin-top:10px}.hb .it{cursor:pointer}
+.hb .lb{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;gap:8px}.hb .lb b{font-variant-numeric:tabular-nums}
+.hb .tr{position:relative;height:12px;background:var(--line);border-radius:6px}
+.hb .fl{position:absolute;inset:0 auto 0 0;width:0;border-radius:6px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.hb .dl{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--b);border-radius:1px}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;border-radius:10px;margin-left:6px;white-space:nowrap}.pill.up{background:#e3eed6;color:#40602c}.pill.dn{background:#f4e7d2;color:#8a5a1c}
+.pbar{position:relative;height:16px;background:var(--line);border-radius:8px;margin:34px 0 10px;cursor:pointer}
+.pbar .f{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(90deg,var(--o),var(--l));border-radius:8px;transition:width 1.6s cubic-bezier(.2,.8,.2,1)}
+.pbar .f2{position:absolute;inset:0 auto 0 0;width:0;background:var(--l);opacity:.35;border-radius:8px;transition:width 1.6s cubic-bezier(.2,.8,.2,1)}
+.pbar .m{position:absolute;top:-28px;transform:translateX(-50%);font-size:11.5px;font-weight:700;white-space:nowrap}.pbar .m:after{content:"";position:absolute;left:50%;top:18px;width:2px;height:26px;background:var(--b)}
+.dk .pbar{background:#3a4a3d}.dk .pbar .m{color:#e6ecdf}
+.todo>div{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #eee9de}.todo>div:last-child{border:0}
+.todo b{font-size:19px;min-width:96px;white-space:nowrap}.todo span{font-size:13.5px;line-height:1.45}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:7px;flex:none}
+.tb{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}.tb th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:#5b665c;border-bottom:2px solid #E6E2D8;padding:8px 6px}
+.tb td{padding:9px 6px;border-bottom:1px solid #f0ede5}.tb .r{text-align:right;white-space:nowrap}.tb .tot td{font-weight:700;border-top:2px solid #E6E2D8}
+.tb tbody tr[data-t]{cursor:pointer}.tb tbody tr[data-t]:hover{background:#f7f5ef}
+.note{margin-top:14px;background:var(--bg);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.45}
+.foot{font-size:12px;color:var(--mut);text-align:center;padding:4px 22px 20px;margin:0}
+#tip{position:fixed;z-index:9;max-width:290px;background:var(--g);color:#fff;font-size:13px;line-height:1.45;padding:10px 12px;border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.25);pointer-events:none;opacity:0;transition:opacity .15s}
+#tip.on{opacity:1}#tip b{color:var(--l)}
+input[type=range]{width:100%;accent-color:var(--o);height:32px}
+@media (max-width:760px){body{padding:0}.ln{border-radius:0}.head{padding:12px 14px;gap:10px}.head .r .w,.head .tt span{display:none}.head img{height:26px}.head .tt b{font-size:16px}.hero .big small{display:block;margin-top:6px}
+.tabs{padding:10px 12px 0}.tabs a{padding:10px 12px}.pg{padding:12px}
+.hero{grid-template-columns:1fr!important;padding:20px 16px;gap:14px}.hero .big{font-size:38px}.hero .t{font-size:24px}.bigcard b{font-size:27px}
+.kpis{grid-template-columns:1fr 1fr;gap:10px}.k{padding:12px 14px}.k b{font-size:19px}
+.row{grid-template-columns:1fr!important}.seg{float:none;margin:0 0 10px}
+.tb .hm{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style></head><body>
+<div id="login"><form class="lg" id="lgform" autocomplete="off">
+  <img src="../logo.png" alt="LoopNova">
+  <h1>LoopNova Dashboard</h1>
+  <p>Alleen voor het LoopNova-bestuur · nieuwe layout (proef)</p>
+  <input type="password" id="pw" placeholder="Wachtwoord" autocomplete="current-password" autofocus>
+  <label><input type="checkbox" id="onthoud" checked> Onthoud op dit apparaat</label>
+  <button id="go" type="submit">Openen</button>
+  <div class="fout" id="fout"></div>
+</form></div>
+<div id="slot"><div class="ln">
+<div class="head"><img src="../logo.png" alt="LoopNova"><div class="tt"><b>LoopNova Dashboard</b><span>YOU CAN RECYCLE</span></div>
+<div class="r"><span class="w">Bijgewerkt: </span><b id="upd">—</b><br><a href="../">Oude layout</a> · <a href="#" id="uitloggen">Uitloggen</a></div></div>
+<nav class="tabs" id="tabs"></nav>
+<main class="pg" id="pg"></main>
+<p class="foot">LoopNova · studentenbedrijf HBO Technische Bedrijfskunde, Inholland Alkmaar · namen, e-mailadressen en rekeningnummers van founders en klanten staan niet op dit dashboard.</p>
+</div></div>
+<div id="tip"></div>
+
+<script>{
+/* ---------- hulpfuncties ---------- */
+let D=null;
+const nl='nl-NL';
+const eur=(v,d=2)=>'€ '+(+v).toLocaleString(nl,{minimumFractionDigits:d,maximumFractionDigits:d});
+const eurS=v=>(v<0?'−':'+')+eur(Math.abs(v));
+const int=v=>Math.round(+v).toLocaleString(nl);
+const pct=(v,d=0)=>(v*100).toLocaleString(nl,{maximumFractionDigits:d})+'%';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rows=n=>(D&&D[n])||[];
+const K=n=>{const r=rows('kpi').find(x=>x.Kengetal===n);return r?+r.Waarde||0:0};
+const MND=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+const pd=s=>{const[a,b,c]=String(s).slice(0,10).split('-').map(Number);return new Date(a,b-1,c)};
+const dag=s=>{const d=pd(s);return d.getDate()+' '+MND[d.getMonth()]};
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches,hov=()=>matchMedia('(hover:hover)').matches;
+const ease=p=>1-Math.pow(1-p,3);
+function tween(ms,f,delay=0){if(still){f(1);return}setTimeout(()=>{const s=performance.now();(function t(n){const p=Math.min(1,(n-s)/ms);f(ease(p));if(p<1)requestAnimationFrame(t)})(s)},delay)}
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+
+/* tooltip */
+const tip=$('#tip');let pinned=null;
+function show(h,x,y){tip.innerHTML=h;tip.classList.add('on');const w=tip.offsetWidth,hh=tip.offsetHeight;tip.style.left=Math.max(8,Math.min(innerWidth-w-8,x-w/2))+'px';tip.style.top=(y-hh-14<8?y+18:y-hh-14)+'px'}
+function hide(){tip.classList.remove('on')}
+function bind(el,h,leave){
+ el.addEventListener('mousemove',e=>{if(hov()&&!pinned)show(h(),e.clientX,e.clientY)});
+ el.addEventListener('mouseleave',()=>{if(!pinned){hide();leave&&leave()}});
+ el.addEventListener('click',e=>{e.stopPropagation();if(pinned===el){pinned=null;hide();leave&&leave();return}pinned=el;show(h(),e.clientX,e.clientY)})}
+document.addEventListener('click',()=>{if(pinned){pinned=null;hide()}});
+addEventListener('scroll',()=>{if(pinned){pinned=null;hide()}},{passive:true});
+
+/* verschijnen bij scrollen, tellers, balken */
+let io;
+function reveal(root){
+ io&&io.disconnect();
+ io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');e.target.dispatchEvent(new Event('show'));io.unobserve(e.target)}}),{threshold:.15});
+ $$('.rv',root).forEach(el=>io.observe(el));
+ $$('[data-tip]',root).forEach(el=>bind(el,()=>el.dataset.tip));
+ $$('[data-c],[data-e]',root).forEach(el=>onShow(el,()=>{const e=el.dataset.e!==undefined,t=+(e?el.dataset.e:el.dataset.c);tween(1400,p=>el.textContent=e?eur(t*p):int(t*p))}));
+ $$('[data-w]',root).forEach(el=>onShow(el,()=>setTimeout(()=>el.style.width=el.dataset.w+'%',150+(+el.dataset.d||0))));
+}
+function onShow(el,f){const c=el.closest('.rv');if(!c||c.classList.contains('in'))f();else c.addEventListener('show',f,{once:true})}
+function segs(root,cb){$$('button',root).forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();$$('button',root).forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.m)}))}
+function spark(vals,col='#6D7F48'){if(vals.length<2)return'';const mx=Math.max(...vals),mn=Math.min(...vals,0),W=200,H=30,x=i=>i/(vals.length-1)*W,y=v=>H-2-(v-mn)/((mx-mn)||1)*(H-6);
+ const p=vals.map((v,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+ return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${p}L${W},${H}L0,${H}Z" fill="${col}" opacity=".12"/><path d="${p}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
+function hbars(el,items,mx){ /* items: {n,v,doel,col,lab,t,pill} */
+ el.innerHTML=items.map((it,i)=>`<div class="it" data-t="${esc(it.t)}"><div class="lb"><span>${it.n}${it.pill||''}</span><b>${it.lab??int(it.v)}</b></div><div class="tr"><div class="fl" style="background:${it.col||'#6D7F48'}" data-w="${Math.min(100,it.v/mx*100)}" data-d="${i*90}"></div>${it.doel!=null?`<div class="dl" style="left:${Math.min(99.4,it.doel/mx*100)}%"></div>`:''}</div></div>`).join('');
+ $$('.it',el).forEach(x=>bind(x,()=>x.dataset.t));
+ $$('[data-w]',el).forEach(f=>onShow(f,()=>setTimeout(()=>f.style.width=f.dataset.w+'%',150+(+f.dataset.d))));
+}
+/* lijngrafiek met doel-lijn en draadkruis */
+function lineChart(svg,o){ /* o: labels[], series:[{v[],col,w,dash,area,dots}], max, ticks[], now, tip(i), mark */
+ let lastW=0,played=false;
+ function draw(anim){
+  const W=svg.clientWidth||600,sm=W<520,H=o.h||(sm?240:280),L=sm?36:46,R=W-22,T=18,B=H-30,n=o.labels.length;
+  const x=i=>L+(R-L)*(n===1?.5:i/(n-1)),y=v=>B-(v/o.max)*(B-T);
+  let h=`<defs><linearGradient id="${svg.id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A8C688" stop-opacity=".55"/><stop offset="1" stop-color="#A8C688" stop-opacity="0"/></linearGradient></defs>`;
+  o.ticks.forEach(g=>h+=`<line x1="${L}" x2="${R}" y1="${y(g)}" y2="${y(g)}" stroke="#eee9de"/><text x="${L-7}" y="${y(g)+4}" text-anchor="end" font-size="10.5" fill="#8a9188">${o.tf?o.tf(g):int(g)}</text>`);
+  const step=Math.ceil(n/(sm?6:12));o.labels.forEach((l,i)=>{if(i%step===0||i===n-1&&n<=12)h+=`<text x="${x(i)}" y="${B+18}" text-anchor="middle" font-size="10.5" fill="#8a9188">${sm&&o.sl?o.sl[i]:l}</text>`});
+  if(o.now!=null)h+=`<line x1="${x(o.now)}" x2="${x(o.now)}" y1="${T-8}" y2="${B}" stroke="#A8C688" stroke-width="${Math.max(10,(R-L)/n*.7)}" opacity=".16"/><text x="${x(o.now)}" y="${T-6}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#6D7F48">nu</text>`;
+  if(o.goal!=null)h+=`<line x1="${L}" x2="${R}" y1="${y(o.goal)}" y2="${y(o.goal)}" stroke="#BC8E4A" stroke-width="1.5" stroke-dasharray="6 4"/><text x="${L+6}" y="${y(o.goal)-6}" font-size="11" font-weight="600" fill="#BC8E4A">${o.goalLab}</text>`;
+  o.series.forEach((s,si)=>{const pts=s.v.map((v,i)=>v==null?null:[x(i),y(v)]).filter(Boolean);if(!pts.length)return;
+   const p=pts.map((q,i)=>`${i?'L':'M'}${q[0].toFixed(1)},${q[1].toFixed(1)}`).join('');
+   if(s.area)h+=`<path d="${p}L${pts[pts.length-1][0]},${B}L${pts[0][0]},${B}Z" fill="url(#${svg.id}g)" class="ar" opacity="0"/>`;
+   h+=`<path d="${p}" fill="none" stroke="${s.col}" stroke-width="${s.w||2}" ${s.dash?`stroke-dasharray="${s.dash}"`:''} stroke-linejoin="round" stroke-linecap="round" class="${s.anim?'an':''}"/>`;
+   if(s.dots)pts.forEach((q,i)=>h+=`<circle cx="${q[0]}" cy="${q[1]}" r="4.5" fill="#fff" stroke="${s.col}" stroke-width="2.5" class="pt" opacity="0"/>`);
+   if(s.end){const q=pts[pts.length-1];h+=`<text x="${q[0]+(q[0]>R-40?-8:8)}" y="${q[1]-9}" text-anchor="${q[0]>R-40?'end':'start'}" font-size="12.5" font-weight="800" fill="#263328" class="pt" opacity="0">${s.end}</text>`}});
+  h+=`<line class="xh" y1="${T-6}" y2="${B}" stroke="#263328" opacity="0"/>`;
+  const cw=(R-L)/Math.max(1,n-1);o.labels.forEach((l,i)=>h+=`<rect class="hit" data-i="${i}" x="${x(i)-cw/2}" y="0" width="${cw}" height="${H}" fill="transparent"/>`);
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';svg.innerHTML=h;
+  const xh=$('.xh',svg);$$('.hit',svg).forEach(r=>{const i=+r.dataset.i;bind(r,()=>{xh.setAttribute('x1',x(i));xh.setAttribute('x2',x(i));xh.setAttribute('opacity',.25);return o.tip(i)},()=>xh.setAttribute('opacity',0))});
+  const go=anim&&!still;
+  $$('.an',svg).forEach(p=>{if(!go)return;const Lp=p.getTotalLength();p.style.strokeDasharray=Lp;p.style.strokeDashoffset=Lp;p.getBoundingClientRect();p.style.transition='stroke-dashoffset 1.6s cubic-bezier(.4,0,.2,1)';p.style.strokeDashoffset=0});
+  $$('.pt',svg).forEach((c,i)=>{c.style.transition='opacity .4s';setTimeout(()=>c.setAttribute('opacity',1),go?300+i*160:0)});
+  $$('.ar',svg).forEach(a=>{a.style.transition='opacity 1.2s';setTimeout(()=>a.setAttribute('opacity',1),go?600:0)});
+ }
+ const ro=new ResizeObserver(()=>{const w=svg.clientWidth;if(played&&Math.abs(w-lastW)>4){lastW=w;draw(false)}});ro.observe(svg);
+ onShow(svg,()=>{played=true;lastW=svg.clientWidth;draw(true)});
+ return{redraw:()=>draw(true)};
+}
+function wfChart(svg,seg){ /* seg: {n,v,c,tot,t} */
+ let run=0;seg.forEach(s=>{let a,b;if(s.tot){a=0;b=s.v;run=s.v}else{a=run;run+=s.v;b=run}s.lo=Math.min(a,b);s.hi=Math.max(a,b)});
+ const max=Math.max(...seg.map(s=>s.hi))*1.08;let drawn=false,lastW=0;
+ function draw(){
+  const W=svg.clientWidth||600,hor=W<520;let h='';const val=s=>(s.tot?'':s.v>0?'+':'−')+eur(Math.abs(s.v));
+  if(!hor){const H=300,L=50,B=242,sc=v=>B-v/max*(B-20),bw=(W-L-10)/seg.length,stp=max>2500?1000:500;
+   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+   for(let g=0;g<max;g+=stp)h+=`<line x1="${L}" x2="${W-6}" y1="${sc(g)}" y2="${sc(g)}" stroke="#eee9de"/><text x="${L-8}" y="${sc(g)+4}" text-anchor="end" font-size="11" fill="#7a8278">${eur(g,0)}</text>`;
+   seg.forEach((s,i)=>{const x=L+i*bw+bw*.14,w=bw*.72,yy=sc(s.hi),hh=Math.max(2,sc(s.lo)-sc(s.hi)),cx=x+w/2,lab=(s.lab||s.n).split(' ');
+    h+=`<g class="b"><rect x="${x}" y="${yy+hh}" width="${w}" height="0" rx="3" fill="${s.c}" data-y="${yy}" data-h="${hh}"/><text x="${cx}" y="${yy-6}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#263328" opacity="0">${val(s)}</text><text x="${cx}" y="${B+16}" text-anchor="middle" font-size="11" fill="#5b665c">${esc(lab[0])}</text>${lab[1]?`<text x="${cx}" y="${B+29}" text-anchor="middle" font-size="11" fill="#5b665c">${esc(lab.slice(1).join(' '))}</text>`:''}<rect x="${L+i*bw}" y="0" width="${bw}" height="${H}" fill="transparent"/></g>`;
+    if(i<seg.length-1){const nx=L+(i+1)*bw+bw*.14,ly=sc(s.tot||s.v>0?s.hi:s.lo);h+=`<line x1="${x+w}" x2="${nx}" y1="${ly}" y2="${ly}" stroke="#b9b3a5" stroke-dasharray="3 3"/>`}})}
+  else{const rh=42,H=seg.length*rh+8,sc=v=>v/max*(W-4);svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+   seg.forEach((s,i)=>{const yy=i*rh+20,x=sc(s.lo),w=Math.max(2,sc(s.hi)-sc(s.lo));
+    h+=`<g class="b"><text x="0" y="${yy-5}" font-size="12.5" fill="#5b665c">${esc(s.n)}</text><rect x="${x}" y="${yy}" width="0" height="16" rx="3" fill="${s.c}" data-w="${w}"/><text x="${W-2}" y="${yy-5}" text-anchor="end" font-size="12.5" font-weight="700" fill="#263328" opacity="0">${val(s)}</text><rect x="0" y="${yy-18}" width="${W}" height="${rh}" fill="transparent"/></g>`})}
+  svg.innerHTML=h;
+  $$('.b',svg).forEach((g,i)=>{const s=seg[i],r=$('rect',g),t=$$('text',g)[hor?1:0];bind(g,()=>`<b>${esc(s.n)}: ${val(s)}</b><br>${esc(s.t)}`);
+   const go=()=>{if(hor)r.setAttribute('width',r.dataset.w);else{r.setAttribute('y',r.dataset.y);r.setAttribute('height',r.dataset.h)}t.setAttribute('opacity',1)};
+   if(still||drawn)go();else{r.style.transition='all .6s cubic-bezier(.2,.8,.2,1)';t.style.transition='opacity .4s';setTimeout(go,200+i*160)}});
+  drawn=true}
+ const ro=new ResizeObserver(()=>{const w=svg.clientWidth;if(drawn&&Math.abs(w-lastW)>4){lastW=w;draw()}});ro.observe(svg);
+ onShow(svg,()=>{lastW=svg.clientWidth;draw()});
+}
+/* week van 'nu' (datum van de laatste update) */
+function weken(){const w=rows('sales_week'),nu=pd(rows('info')[0]?.Bijgewerkt||new Date().toISOString());let ni=w.findIndex(r=>pd(r.Van)<=nu&&nu<=pd(r.Tot));if(ni<0)ni=nu<pd(w[0]?.Van)?0:w.length-1;return{w,ni,nu}}
+const ROL={'779005f5':'CEO','eeb3bcb7':'CPO','5c078765':'CPO','5c9209c0':'CMO','86c6a0d4':'CSO','1352d8ba':'CIO','980a0410':'CFO'};
+const fnv=t=>{let h=0x811c9dc5;for(const b of new TextEncoder().encode(t)){h^=b;h=Math.imul(h,0x01000193)>>>0}return h.toString(16)};
+const rolVan=n=>/team/i.test(n)?'Team samen':(ROL[fnv(String(n).trim().toLowerCase().split(' ')[0])]||'Teamlid');
+
+/* ---------- pagina's ---------- */
+const P={};
+
+P.overzicht=()=>{
+ const bet=K('Verkochte stuks'),toe=K('Toegezegd stuks'),be=K('Break-even stuks'),prod=K('Productie stuks'),afg=K('Afgeleverd stuks'),nlev=K('Nog af te leveren stuks'),vrij=prod-afg-nlev;
+ const {w,ni}=weken(),v=rows('verkopen').slice().sort((a,b)=>a.Datum<b.Datum?-1:1);
+ let c=0;const cum=v.map(r=>c+=r['Omzet incl btw']);
+ const wv=w[ni]||{},omzWk=v.filter(r=>pd(r.Datum)>=pd(wv.Van)&&pd(r.Datum)<=pd(wv.Tot)).reduce((s,r)=>s+r['Omzet incl btw'],0);
+ const b2b=rows('b2b'),nb=(b2b.find(r=>r.Status==='Nog benaderen')||{}).Organisaties||0,ben=(b2b.find(r=>r.Status==='Benaderd')||{}).Organisaties||0;
+ const sc=prod;
+ return `<div class="hero" style="grid-template-columns:1fr 1.05fr"><div><h1>Stand van zaken · ${dag(rows('info')[0]?.Bijgewerkt||'')}</h1><div class="big num"><span data-c="${bet}">0</span> <small>van ${int(be)} stuks tot break-even</small></div>
+ <p>We hebben <b>${int(bet)} CanCycles verkocht en betaald</b> en nog <b>${int(toe-bet)} toegezegd</b>. Met alle toezeggingen zitten we op <b>${pct(toe/be)}</b> van de break-even. Van de ${int(prod)} geproduceerde stuks zijn er nog <b>${int(vrij)}</b> vrij te verkopen.</p></div>
+ <div class="dk"><div class="pbar" style="margin:40px 0 34px" data-tip="<b>${int(bet)} betaald</b> · ${int(toe)} incl. toegezegd<br>Break-even bij ${int(be)} stuks · ${int(prod)} geproduceerd"><div class="f2" data-w="${toe/sc*100}"></div><div class="f" data-w="${bet/sc*100}"></div><div class="m" style="left:${be/sc*100}%">Break-even ${int(be)}</div></div>
+ <div style="display:flex;justify-content:space-between;font-size:12px;color:#cfd8c4"><span>0</span><span>${int(bet)} betaald · ${int(toe)} toegezegd</span><span>${int(prod)}</span></div></div></div>
+ <div class="kpis">
+ <div class="k" data-tip="Ontvangen voor ${int(bet)} betaalde stuks, incl. btw (${eur(K('Omzet ex btw'))} ex btw)."><h3>Omzet incl. btw</h3><b class="num" data-e="${K('Omzet incl btw')}">€ 0</b><em>${omzWk?`<span class="up">▲ ${eur(omzWk)}</span> deze week`:'Geen nieuwe omzet deze week'}</em>${spark(cum)}</div>
+ <div class="k" data-tip="Kassaldo ${eur(K('Kassaldo'))} min nog te betalen directeursvergoeding ${eur(K('Directeursvergoeding nog te betalen'))}${K('Ciropack nog te betalen')?' en Ciropack':''}."><h3>Kas na alle verplichtingen</h3><b class="num" data-e="${K('Kas na alle verplichtingen')}">€ 0</b><em>${K('Ciropack nog te betalen')?'Ciropack nog te betalen':'Ciropack en stickers betaald'}</em>${spark([K('Founderkapitaal'),K('Founderkapitaal')+K('Omzet incl btw'),K('Kassaldo'),K('Kas na alle verplichtingen')],'#BC8E4A')}</div>
+ <div class="k" data-tip="${int(K('Open stuks'))} stuks bij ${int(K('Open afspraken'))} afspraken zijn toegezegd maar nog niet betaald."><h3>Nog te innen</h3><b class="num" data-e="${K('Open bedrag')}">€ 0</b><em>${int(K('Open stuks'))} stuks · ${int(K('Open afspraken'))} afspraken</em>${spark(w.slice(0,ni+2).map(r=>r['Cum verkocht']),'#A8C688')}</div>
+ <div class="k" data-tip="Volgers volgens de marketing-Excel, ${int(K('Aantal posts'))} posts tot nu toe."><h3>Volgers</h3><b class="num" data-c="${K('Volgers nu')}">0</b><em>${int(K('Aantal posts'))} posts · ${int(K('Weergaven'))} weergaven</em>${spark(rows('posts').slice().sort((a,b)=>a.Datum<b.Datum?-1:1).map(r=>r.Weergaven||0),'#263328')}</div></div>
+ <div class="row c2"><div class="card rv"><h2>Verkoop tegen planning</h2><div class="s">Opgeteld aantal toegezegde stuks per week</div><svg class="ch" id="ov-lc"></svg>
+ <div class="lgd"><span><i style="background:#6D7F48"></i>Verkocht (toegezegd)</span><span><i style="background:#BC8E4A"></i>Planning</span><span><i style="background:#BC8E4A;height:2px"></i>Break-even</span></div></div>
+ <div class="card rv todo"><h2>Aandachtspunten</h2><div class="s">Wat deze week telt</div>
+ <div><i class="dot" style="background:#BC8E4A"></i><b>${eur(K('Open bedrag'))}</b><span>nog te innen bij ${int(K('Open afspraken'))} afspraken (${int(K('Open stuks'))} stuks).</span></div>
+ <div><i class="dot" style="background:#263328"></i><b>${int(nlev)} st.</b><span>nog af te leveren aan klanten. Stickeren en afleveren plannen.</span></div>
+ <div><i class="dot" style="background:#6D7F48"></i><b>${int(Math.max(0,(wv.Doel||0)-(wv.Verkocht||0)))} st.</b><span>nog te gaan voor de weekplanning (${esc((wv.Week||'').replace(/ \(.*\)/,''))}: ${int(wv.Verkocht||0)} van ${int(wv.Doel||0)}).</span></div>
+ <div><i class="dot" style="background:#A8C688"></i><b>${int(Math.max(0,be-bet))} st.</b><span>nog te verkopen tot break-even (${int(be)} − ${int(bet)} betaald).</span></div>
+ ${nb?`<div><i class="dot" style="background:#cfc9ba"></i><b>${int(nb)} org.</b><span>B2B nog te benaderen, ${int(ben)} al benaderd.</span></div>`:''}</div></div>`;
+};
+P.overzicht.after=()=>{const {w,ni}=weken();lineChart($('#ov-lc'),{labels:w.map((r,i)=>'Wk '+(i+1)),sl:w.map((r,i)=>i+1),max:1050,ticks:[0,250,500,750,1000],now:ni,goal:K('Break-even stuks'),goalLab:'Break-even '+int(K('Break-even stuks')),
+ series:[{v:w.map(r=>r['Cum doel']),col:'#BC8E4A',dash:'5 4'},{v:w.map((r,i)=>i<=ni+1&&r['Cum verkocht']!=null&&(i<=ni||r.Verkocht)?r['Cum verkocht']:null),col:'#6D7F48',w:3.5,area:1,anim:1,dots:1,end:int(K('Toegezegd stuks'))}],
+ tip:i=>{const r=w[i];return `<b>${esc(r.Week)}</b><br>${dag(r.Van)} – ${dag(r.Tot)}<br>Verkocht: ${int(r.Verkocht)} · planning ${int(r.Doel)}<br>Opgeteld: ${int(r['Cum verkocht'])} tegen ${int(r['Cum doel'])}`}})};
+
+P.founders=()=>{
+ const tot=K('Founderkapitaal'),doel=K('Foundersdoel'),n=K('Aantal founders'),ib=rows('inleg_bedrag'),mx=Math.max(...ib.map(r=>r.Betalingen),1),sc=rows('scenario'),s1=sc[sc.length-1]||{};
+ const C=2*Math.PI*86;
+ return `<div class="hero" style="grid-template-columns:auto 1fr"><div style="position:relative;width:200px;height:200px;margin:auto" data-tip="<b>${eur(tot)} van ${eur(doel,0)}</b> opgehaald (${pct(tot/doel,1)})."><svg viewBox="0 0 200 200" style="width:100%;height:100%;transform:rotate(-90deg)"><circle cx="100" cy="100" r="86" fill="none" stroke="#3a4a3d" stroke-width="16"/><circle id="fr" cx="100" cy="100" r="86" fill="none" stroke="#A8C688" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg><div style="position:absolute;inset:0;display:grid;place-content:center;text-align:center"><b style="font-size:40px;line-height:1" class="num" data-c="${Math.floor(tot/doel*100)}">0</b><span style="font-size:12.5px;color:#cfd8c4">% van het doel</span></div></div>
+ <div><h1>Founders</h1><div class="t"><em class="num" data-e="${tot}">€ 0</em> opgehaald</div><p><b>${int(n)} founders</b> hebben samen ${int(K('Aantal inleggen van €10'))} inleggen van € 10 gedaan. Het doel van ${eur(doel,0)} is ${tot>=doel?'gehaald':'nog niet gehaald'}.</p>
+ <div class="hk"><div data-tip="Aantal mensen dat geld heeft ingelegd."><span>Founders</span><b class="num" data-c="${n}">0</b></div><div data-tip="Gemiddeld ingelegd bedrag per founder."><span>Gemiddelde inleg</span><b class="num" data-e="${K('Gemiddelde inleg')}">€ 0</b></div>
+ <div data-tip="Verwacht rendement voor de founders als we ${int(s1.Stuks||0)} stuks verkopen (scenario uit het ondernemingsplan)."><span>Rendement bij ${int(s1.Stuks||0)} st.</span><b>${pct(s1['Rendement founders %']||0,1)}</b></div></div></div></div>
+ <div class="row c2b"><div class="card rv"><h2>Opgehaald per dag</h2><div class="s">Opgeteld bedrag tegen het doel van ${eur(doel,0)}</div><svg class="ch" id="fo-lc"></svg></div>
+ <div class="card rv"><h2>Hoeveel legden founders in?</h2><div class="s">Aantal founders per inlegbedrag</div><div class="hb" id="fo-ib"></div>
+ <div class="note">De meeste founders kozen voor <b>${esc((ib.slice().sort((a,b)=>b.Betalingen-a.Betalingen)[0]||{}).Inleg||'')}</b>.</div></div></div>`;
+};
+P.founders.after=()=>{
+ const C=2*Math.PI*86,tot=K('Founderkapitaal'),doel=K('Foundersdoel'),r=$('#fr');tween(1600,p=>r.style.strokeDashoffset=C*(1-Math.min(1,tot/doel)*p),150);
+ const d=rows('inleg_dag');
+ lineChart($('#fo-lc'),{labels:d.map(x=>dag(x.Dag)),max:Math.max(doel,tot)*1.1,ticks:[0,500,1000,1500,2000],tf:v=>eur(v,0),goal:doel,goalLab:'Doel '+eur(doel,0),
+  series:[{v:d.map(x=>x.Cumulatief),col:'#6D7F48',w:3.5,area:1,anim:1,dots:1,end:eur(tot,0)}],
+  tip:i=>`<b>${dag(d[i].Dag)}</b><br>${int(d[i].Betalingen)} inleggen · ${eur(d[i].Inleg)}<br>Opgeteld: ${eur(d[i].Cumulatief)}`});
+ const ib=rows('inleg_bedrag'),mx=Math.max(...ib.map(r=>r.Betalingen),1);
+ hbars($('#fo-ib'),ib.map(r=>({n:esc(r.Inleg),v:r.Betalingen,lab:int(r.Betalingen)+' founders',col:'#6D7F48',t:`<b>${esc(r.Inleg)}</b>: ${int(r.Betalingen)} founders, samen ${eur(r.Totaal)}`})),mx);
+};
+
+P.financieel=()=>{
+ const sc=rows('scenario'),be=K('Break-even stuks'),bet=K('Verkochte stuks'),gp=K('Gemiddelde verkoopprijs incl btw'),pp=K('Verkoopprijs plan incl btw');
+ const bg=rows('begroting'),vast=bg.filter(r=>r.Soort==='Vast').reduce((s,r)=>s+r['Bedrag ex btw'],0),varb=bg.filter(r=>r.Soort!=='Vast').reduce((s,r)=>s+r['Bedrag ex btw'],0);
+ return `<div class="hero" style="grid-template-columns:1.1fr 1fr"><div><h1>Financieel</h1><div class="t">Break-even bij <em>${int(be)} stuks</em></div>
+ <p>Elke CanCycle levert volgens plan <b>${eur(K('Marge per stuk (plan)'))}</b> op boven de kostprijs van ${eur(K('Kostprijs per stuk'))}. We verkopen gemiddeld voor <b>${eur(gp)}</b> incl. btw, ${gp>=pp?'boven':'onder'} de planprijs van ${eur(pp)}.</p></div>
+ <div class="dk"><div class="hk" style="margin-top:0;grid-template-columns:1fr 1fr">
+ <div data-tip="Omzet zonder btw uit ${int(bet)} betaalde stuks."><span>Omzet ex btw</span><b class="num" data-e="${K('Omzet ex btw')}">€ 0</b></div>
+ <div data-tip="Alle geboekte kosten zonder btw (Ciropack, stickers en overig)."><span>Kosten ex btw</span><b class="num" data-e="${K('Kosten ex btw')}">€ 0</b></div>
+ <div data-tip="Omzet ex btw min kosten ex btw. Negatief omdat de hele productie al betaald is en nog niet alles verkocht."><span>Winst tot nu toe</span><b class="num">${eurS(K('Winst tot nu toe'))}</b></div>
+ <div data-tip="Karton per stuk plus stickers per stuk."><span>Kostprijs per stuk</span><b class="num" data-e="${K('Kostprijs per stuk')}">€ 0</b></div></div></div></div>
+ <div class="row c2b"><div class="card rv"><h2>Wat levert het op?</h2><div class="s">Schuif om te zien wat het resultaat is bij een aantal verkochte stuks</div>
+ <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-top:8px"><b id="fi-n" style="font-size:34px" class="num"></b><span style="color:var(--mut)">stuks verkocht</span><span style="margin-left:auto;text-align:right"><b id="fi-r" style="font-size:26px" class="num"></b><br><span id="fi-p" style="font-size:12.5px;color:var(--mut)"></span></span></div>
+ <input type="range" id="fi-s" min="0" max="${K('Productie stuks')}" step="1" value="${sc.length?sc[sc.length-1].Stuks:1000}" aria-label="Aantal verkochte stuks">
+ <svg class="ch" id="fi-ch"></svg>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px" id="fi-btn">${[['Betaald',bet],['Toegezegd',K('Toegezegd stuks')],['Break-even',be],...sc.map(r=>[r.Scenario,r.Stuks])].map(b=>`<button class="seg" style="float:none;margin:0;padding:8px 12px;border:0;cursor:pointer;font:600 12.5px inherit;font-family:inherit;color:var(--g)" data-n="${b[1]}">${esc(b[0])}</button>`).join('')}</div></div>
+ <div class="card rv"><h2>Begroting</h2><div class="s">Kosten ex btw volgens plan · ${eur(vast+varb)} totaal</div><div class="hb" id="fi-bg"></div>
+ <div class="lgd" style="margin-top:12px"><span><i style="background:#263328"></i>Vast ${eur(vast,0)}</span><span><i style="background:#A8C688"></i>Variabel ${eur(varb,0)}</span></div></div></div>
+ <div class="card rv" style="margin-top:14px"><h2>Inkopen en kosten</h2><div class="s">Geboekt in de administratie · tik op een regel</div>${kostenTabel()}</div>`;
+};
+function kostenTabel(){const k=rows('kosten').slice().sort((a,b)=>b['Incl btw']-a['Incl btw']),s=f=>k.reduce((t,r)=>t+(+r[f]||0),0);
+ return `<table class="tb"><thead><tr><th>Omschrijving</th><th class="hm">Datum</th><th class="r">Ex btw</th><th class="r hm">Btw</th><th class="r">Incl. btw</th></tr></thead><tbody>${k.map(r=>`<tr data-t="<b>${esc(r.Omschrijving)}</b><br>Ex btw ${eur(r['Ex btw'])} + btw ${eur(r.Btw)} = ${eur(r['Incl btw'])}"><td>${esc(r.Omschrijving)}</td><td class="hm">${r.Datum?dag(r.Datum):'–'}</td><td class="r">${eur(r['Ex btw'])}</td><td class="r hm">${eur(r.Btw)}</td><td class="r">${eur(r['Incl btw'])}</td></tr>`).join('')}
+ <tr class="tot"><td>Totaal</td><td class="hm"></td><td class="r">${eur(s('Ex btw'))}</td><td class="r hm">${eur(s('Btw'))}</td><td class="r">${eur(s('Incl btw'))}</td></tr></tbody></table>`}
+P.financieel.after=()=>{
+ $$('.tb tbody tr[data-t]').forEach(t=>bind(t,()=>t.dataset.t));
+ const bg=rows('begroting'),mx=Math.max(...bg.map(r=>r['Bedrag ex btw']),1);
+ hbars($('#fi-bg'),bg.map(r=>({n:esc(r.Post),v:r['Bedrag ex btw'],lab:eur(r['Bedrag ex btw']),col:r.Soort==='Vast'?'#263328':'#A8C688',t:`<b>${esc(r.Post)}</b><br>${eur(r['Bedrag ex btw'])} · ${esc(r.Soort)} · ${esc(r.Zekerheid)}`})),mx);
+ /* lineair model uit de scenario's */
+ const sc=rows('scenario');if(sc.length<2)return;const a=sc[0],b=sc[sc.length-1],sl=(b.Resultaat-a.Resultaat)/(b.Stuks-a.Stuks),ic=a.Resultaat-sl*a.Stuks,rs=(b['Rendement founders %']-a['Rendement founders %'])/(b.Stuks-a.Stuks),ri=a['Rendement founders %']-rs*a.Stuks;
+ const R=n=>sl*n+ic,RP=n=>rs*n+ri,inp=$('#fi-s'),svg=$('#fi-ch'),MX=+inp.max,be=-ic/sl;let cur=+inp.value,shown=0;
+ function draw(){const W=svg.clientWidth||600,H=150,L=8,Rr=W-8,lo=R(0),hi=R(MX),y=v=>12+(hi-v)/(hi-lo)*(H-34),x=n=>L+n/MX*(Rr-L);
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';
+  svg.innerHTML=`<defs><linearGradient id="fiG" x1="0" x2="1"><stop offset="0" stop-color="#BC8E4A"/><stop offset="${be/MX}" stop-color="#BC8E4A"/><stop offset="${be/MX}" stop-color="#6D7F48"/><stop offset="1" stop-color="#6D7F48"/></linearGradient></defs>
+  <line x1="${L}" x2="${Rr}" y1="${y(0)}" y2="${y(0)}" stroke="#cfc9ba"/><text x="${L}" y="${y(0)-6}" font-size="10.5" fill="#8a9188">€ 0</text>
+  <path d="M${x(0)},${y(R(0))}L${x(MX)},${y(R(MX))}" stroke="url(#fiG)" stroke-width="3.5" fill="none"/>
+  <path d="M${x(0)},${y(0)}L${x(0)},${y(R(0))}L${x(be)},${y(0)}Z" fill="#BC8E4A" opacity=".12"/><path d="M${x(be)},${y(0)}L${x(MX)},${y(R(MX))}L${x(MX)},${y(0)}Z" fill="#6D7F48" opacity=".14"/>
+  <line x1="${x(be)}" x2="${x(be)}" y1="${y(0)-30}" y2="${y(0)+6}" stroke="#BC8E4A" stroke-dasharray="3 3"/><text x="${x(be)}" y="${H-4}" text-anchor="middle" font-size="11" font-weight="700" fill="#BC8E4A">break-even ${int(be)}</text>
+  <circle id="fi-dot" cx="${x(shown)}" cy="${y(R(shown))}" r="7" fill="#fff" stroke="#263328" stroke-width="3"/>`;}
+ function set(n,anim){const from=shown;cur=n;tween(anim?700:1,p=>{shown=from+(n-from)*p;const d=$('#fi-dot',svg);if(!d||!$('#fi-n'))return;const W=svg.clientWidth||600,lo=R(0),hi=R(MX);d.setAttribute('cx',8+shown/MX*(W-16));d.setAttribute('cy',12+(hi-R(shown))/(hi-lo)*(150-34));
+  $('#fi-n').textContent=int(shown);const r=R(shown);$('#fi-r').textContent=eurS(r);$('#fi-r').style.color=r>=0?'#4F7E68':'#a4472f';$('#fi-p').textContent='rendement founders '+pct(RP(shown),1)})}
+ inp.addEventListener('input',()=>set(+inp.value,false));
+ $$('#fi-btn button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();inp.value=b.dataset.n;set(+b.dataset.n,true)}));
+ const ro=new ResizeObserver(()=>{draw();set(cur,false)});ro.observe(svg);
+ onShow(svg,()=>{draw();set(cur,true)});
+};
+
+P.sales=()=>{
+ const toe=K('Toegezegd stuks'),doel=K('Verkoopdoel stuks')||1000,bet=K('Verkochte stuks'),be=K('Break-even stuks'),{w,ni}=weken(),plan=(w[ni]||{})['Cum doel']||0,voor=toe-plan,later=w.slice(ni+1).reduce((s,r)=>s+(+r.Verkocht||0),0);
+ const C1=2*Math.PI*86,C2=2*Math.PI*64;
+ return `<div class="hero" style="grid-template-columns:auto 1fr">
+ <div style="position:relative;width:200px;height:200px;margin:auto" data-tip="<b>${int(toe)} van ${int(doel)} CanCycles</b> toegezegd (${pct(toe/doel)}).<br>Binnenste ring: ${int(bet)} al betaald.<br>Streepje: planning tot nu (${int(plan)})."><svg viewBox="0 0 200 200" style="width:100%;height:100%;transform:rotate(-90deg)"><circle cx="100" cy="100" r="86" fill="none" stroke="#3a4a3d" stroke-width="16"/><circle id="r1" cx="100" cy="100" r="86" fill="none" stroke="#A8C688" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C1}" stroke-dashoffset="${C1}"/><circle cx="100" cy="100" r="64" fill="none" stroke="#3a4a3d" stroke-width="10"/><circle id="r2" cx="100" cy="100" r="64" fill="none" stroke="#6D7F48" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C2}" stroke-dashoffset="${C2}"/><line x1="100" y1="6" x2="100" y2="26" stroke="#BC8E4A" stroke-width="3" transform="rotate(${plan/doel*360} 100 100)"/></svg>
+ <div style="position:absolute;inset:0;display:grid;place-content:center;text-align:center"><b style="font-size:44px;line-height:1" class="num" data-c="${toe}">0</b><span style="font-size:12.5px;color:#cfd8c4">van ${int(doel)} verkocht</span></div></div>
+ <div><h1>Sales · ${dag(rows('info')[0]?.Bijgewerkt||'')}</h1><div class="t"><em class="num" data-c="${Math.abs(voor)}">0</em> stuks ${voor>=0?'vóór op':'achter op'} schema</div>
+ <p>De planning tot en met deze week is ${int(plan)} stuks; we staan op ${int(toe)} toegezegd${later?`, inclusief ${int(later)} stuks al toegezegd voor volgende week`:''}.</p>
+ <div class="hk"><div data-tip="Stuks waarvan het geld binnen is (administratie)."><span>Betaald</span><b class="num" data-c="${bet}">0</b></div>
+ <div data-tip="Ontvangen voor de betaalde stuks, incl. btw (${eur(K('Omzet ex btw'))} ex btw)."><span>Omzet incl. btw</span><b class="num" data-e="${K('Omzet incl btw')}">€ 0</b></div>
+ <div data-tip="Gemiddeld ontvangen per CanCycle incl. btw. Planprijs: ${eur(K('Verkoopprijs plan incl btw'))}."><span>Gem. prijs per stuk</span><b class="num" data-e="${K('Gemiddelde verkoopprijs incl btw')}">€ 0</b></div>
+ <div data-tip="Toegezegd maar nog niet betaald: ${int(K('Open stuks'))} stuks bij ${int(K('Open afspraken'))} afspraken."><span>Nog te ontvangen</span><b class="num" data-e="${K('Open bedrag')}">€ 0</b></div></div></div></div>
+ <div class="row c2"><div class="card rv"><div class="seg" id="sa-m"><button class="on" data-m="cum">Opgeteld</button><button data-m="wk">Per week</button></div>
+ <h2>Verkoop tegen planning</h2><div class="s">Stuks per week tot eind januari</div><svg class="ch" id="sa-lc"></svg>
+ <div class="lgd"><span><i style="background:#6D7F48"></i>Verkocht (toegezegd)</span><span><i style="background:#BC8E4A"></i>Planning</span></div></div>
+ <div class="card rv"><h2>Op weg naar break-even</h2><div class="s">Betaalde stuks tegen ${int(be)} stuks break-even</div>
+ <div style="font-size:34px;font-weight:800;margin-top:6px" class="num" data-c="${bet}">0</div><div style="font-size:13px;color:var(--mut)">van ${int(be)} betaald · ${pct(bet/be)}</div>
+ <div class="pbar" data-tip="<b>${int(bet)} van ${int(be)}</b> betaald. Nog ${int(be-bet)} te gaan. Met de toegezegde stuks erbij: ${int(toe)} (${pct(toe/be)})."><div class="f2" data-w="${Math.min(100,toe/be*100)}"></div><div class="f" data-w="${Math.min(100,bet/be*100)}"></div><div class="m" style="left:${Math.min(96,toe/be*100)}%">${int(toe)} incl. toegezegd</div></div>
+ <p style="font-size:13.5px;line-height:1.5;margin:14px 0 0">Komen de ${int(toe-bet)} toegezegde stuks binnen, dan staan we op <b>${pct(toe/be)}</b>. Daarna nog <b>${int(Math.max(0,be-toe))} stuks</b> tot break-even.</p></div></div>
+ <div class="row c11"><div class="card rv"><div class="seg" id="sa-k"><button class="on" data-m="n">Stuks</button><button data-m="p">% van doel</button></div><h2>Per verkoopkanaal</h2><div class="s">Streepje = doel tot eind januari</div><div class="hb" id="sa-kan"></div></div>
+ <div class="card rv"><h2>Per teamrol</h2><div class="s">Toegezegde stuks · streepje = persoonlijk doel</div><div class="hb" id="sa-rol"></div></div></div>
+ <div class="row c3"><div class="card rv"><h2>B2B: zakelijke klanten</h2><div class="s">${int(rows('b2b').reduce((s,r)=>s+r.Organisaties,0))} organisaties op de lijst</div><div id="sa-fn" style="display:grid;gap:6px;margin-top:12px"></div></div>
+ <div class="card rv"><h2>Betaalde verkopen</h2><div class="s">Zonder namen · nieuwste boven</div><ul id="sa-tl" style="list-style:none;margin:10px 0 0;padding:0 0 0 18px;border-left:2px solid #E6E2D8"></ul></div></div>`;
+};
+P.sales.after=()=>{
+ const C1=2*Math.PI*86,C2=2*Math.PI*64,toe=K('Toegezegd stuks'),doel=K('Verkoopdoel stuks')||1000,bet=K('Verkochte stuks');
+ tween(1600,p=>{$('#r1').style.strokeDashoffset=C1*(1-Math.min(1,toe/doel)*p);$('#r2').style.strokeDashoffset=C2*(1-Math.min(1,bet/doel)*p)},150);
+ const {w,ni}=weken(),svg=$('#sa-lc');let mode='cum';
+ const tipW=i=>{const r=w[i];return `<b>${esc(r.Week)}</b><br>${dag(r.Van)} – ${dag(r.Tot)}<br>Verkocht: ${int(r.Verkocht)} · planning ${int(r.Doel)}`+(i<=ni?`<br>Opgeteld: ${int(r['Cum verkocht'])} tegen ${int(r['Cum doel'])} (${r['Cum verkocht']-r['Cum doel']>=0?'+':''}${int(r['Cum verkocht']-r['Cum doel'])})`:r.Verkocht?'<br>Al toegezegd':'')};
+ const cumO={labels:w.map((r,i)=>'Wk '+(i+1)),sl:w.map((r,i)=>i+1),max:1050,ticks:[0,250,500,750,1000],now:ni,
+  series:[{v:w.map(r=>r['Cum doel']),col:'#BC8E4A',dash:'5 4'},{v:w.map((r,i)=>i<=ni||r.Verkocht?r['Cum verkocht']:null),col:'#6D7F48',w:3.5,area:1,anim:1,dots:1,end:int(toe)}],tip:tipW};
+ const lc=lineChart(svg,cumO);
+ function bars(){const W=svg.clientWidth||600,H=W<520?240:280,L=W<520?36:46,R=W-14,T=18,B=H-30,n=w.length,mx=Math.max(220,...w.map(r=>r.Verkocht)),x=i=>L+(R-L)*(i+.5)/n,y=v=>B-v/mx*(B-T),bw=(R-L)/n*.32;
+  let h='';[0,50,100,150,200].forEach(g=>h+=`<line x1="${L}" x2="${R}" y1="${y(g)}" y2="${y(g)}" stroke="#eee9de"/><text x="${L-7}" y="${y(g)+4}" text-anchor="end" font-size="10.5" fill="#8a9188">${g}</text>`);
+  w.forEach((r,i)=>{h+=`<text x="${x(i)}" y="${B+18}" text-anchor="middle" font-size="10.5" fill="#8a9188">${W<520?i+1:'Wk '+(i+1)}</text><rect x="${x(i)-bw-1}" y="${y(r.Doel)}" width="${bw}" height="${B-y(r.Doel)}" rx="3" fill="#e5d3b3" class="br"/>`;if(r.Verkocht)h+=`<rect x="${x(i)+1}" y="${y(r.Verkocht)}" width="${bw}" height="${B-y(r.Verkocht)}" rx="3" fill="${i<=ni?'#6D7F48':'#A8C688'}" class="br"/>`;
+   h+=`<rect class="hit" data-i="${i}" x="${x(i)-(R-L)/n/2}" y="0" width="${(R-L)/n}" height="${H}" fill="transparent"/>`});
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';svg.innerHTML=h;
+  $$('.hit',svg).forEach(r=>bind(r,()=>tipW(+r.dataset.i)));
+  if(!still)$$('.br',svg).forEach((b,i)=>{const yy=b.getAttribute('y'),hh=b.getAttribute('height');b.setAttribute('y',B);b.setAttribute('height',0);b.style.transition='all .6s cubic-bezier(.2,.8,.2,1)';setTimeout(()=>{b.setAttribute('y',yy);b.setAttribute('height',hh)},40+i*45)})}
+ segs($('#sa-m'),m=>{mode=m;m==='cum'?lc.redraw():bars()});
+ new ResizeObserver(()=>{if(mode==='wk')bars()}).observe(svg);
+ const kan=rows('sales_kanaal').slice().sort((a,b)=>b.Verkocht-a.Verkocht),kEl=$('#sa-kan');
+ function kd(m){const p=m==='p',mx=p?Math.max(140,...kan.map(k=>k.Verkocht/k.Doel*100)):Math.max(...kan.map(k=>Math.max(k.Doel,k.Verkocht)));
+  hbars(kEl,kan.map(k=>{const pc=k.Doel?k.Verkocht/k.Doel*100:0;return{n:esc(k.Kanaal),v:p?pc:k.Verkocht,doel:p?100:k.Doel,lab:p?Math.round(pc)+'%':int(k.Verkocht),col:pc>=100?'#6D7F48':'#A8C688',
+   pill:pc>=100?'<span class="pill up">doel gehaald</span>':pc<5?'<span class="pill dn">nog niets</span>':'',t:`<b>${esc(k.Kanaal)}</b><br>${int(k.Verkocht)} van ${int(k.Doel)} stuks (${Math.round(pc)}% van doel)`}}),mx)}
+ kd('n');segs($('#sa-k'),kd);
+ const rol=rows('sales_verkoper').map(r=>({n:rolVan(r.Verkoper),v:+r.Verkocht||0,d:r.Doel})).sort((a,b)=>(a.n==='Team samen')-(b.n==='Team samen')||b.v-a.v),rmx=Math.max(...rol.map(r=>Math.max(r.v,r.d||0)))*1.05;
+ let rk=0;hbars($('#sa-rol'),rol.map(r=>{const t=r.n==='Team samen';if(!t)rk++;return{n:(t?'':rk+'. ')+r.n,v:r.v,doel:t?null:r.d,col:t?'#cfc9ba':'#6D7F48',pill:!t&&r.d&&r.v>=r.d?'<span class="pill up">doel gehaald</span>':'',t:`<b>${r.n}</b><br>${int(r.v)} stuks toegezegd${t?' (samen verkocht)':r.d?` · doel ${int(r.d)} (${Math.round(r.v/r.d*100)}%)`:''}`}}),rmx);
+ const fn=rows('b2b').filter(r=>r.Status!=='Geen interesse'),cols=['#263328','#33443a','#6D7F48','#8fa86c','#A8C688'],fEl=$('#sa-fn');
+ fEl.innerHTML=fn.map((f,i)=>`<div style="margin:auto;width:0;border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;font-size:13.5px;font-weight:600;cursor:pointer;transition:width 1s cubic-bezier(.2,.8,.2,1);white-space:nowrap;overflow:hidden;${f.Organisaties?`background:${cols[i%5]};color:#fff`:'background:#efece4;color:#263328'}" data-fw="${100-i*12}" data-t="<b>${esc(f.Status)}</b>: ${int(f.Organisaties)} organisaties"><span>${esc(f.Status)}</span><span>${int(f.Organisaties)}</span></div>`).join('');
+ $$('[data-t]',fEl).forEach(d=>bind(d,()=>d.dataset.t));onShow(fEl,()=>$$('[data-fw]',fEl).forEach((d,i)=>setTimeout(()=>d.style.width=d.dataset.fw+'%',100+i*140)));
+ const v=rows('verkopen').slice().sort((a,b)=>a.Datum<b.Datum?1:-1),vm=Math.max(...v.map(r=>r.Stuks),1),tl=$('#sa-tl');
+ tl.innerHTML=v.map(r=>`<li style="position:relative;padding:8px 6px 8px 14px;display:flex;gap:12px;align-items:center;cursor:pointer;border-radius:8px" data-t="<b>${int(r.Stuks)} stuks · ${eur(r['Omzet incl btw'])}</b><br>${eur(r['Prijs per stuk incl btw'])} per stuk incl. btw"><i style="position:absolute;left:-26px;top:13px;width:12px;height:12px;border-radius:50%;background:#fff;border:3px solid #6D7F48"></i><span style="font-size:12px;color:var(--mut);min-width:52px">${dag(r.Datum)}</span><b style="min-width:66px;white-space:nowrap">${int(r.Stuks)} stuks</b><span style="flex:1"><i style="display:block;height:8px;border-radius:4px;background:#A8C688;width:0;transition:width 1s" data-vw="${r.Stuks/vm*100}"></i></span><b class="num" style="white-space:nowrap">${eur(r['Omzet incl btw'])}</b></li>`).join('');
+ $$('li',tl).forEach(l=>{bind(l,()=>l.dataset.t);l.onmouseenter=()=>l.style.background='#f7f5ef';l.onmouseleave=()=>l.style.background=''});
+ onShow(tl,()=>$$('[data-vw]',tl).forEach((x,i)=>setTimeout(()=>x.style.width=x.dataset.vw+'%',i*110)));
+};
+
+P.kas=()=>{
+ const kas=K('Kassaldo'),vrij=K('Kas na alle verplichtingen'),open=K('Open bedrag'),cn=K('Ciropack nog te betalen'),btw=K('Te verrekenen btw'),prod=K('Productie stuks'),afg=K('Afgeleverd stuks'),nlev=K('Nog af te leveren stuks'),vr=prod-afg-nlev;
+ const st=[['Afgeleverd',afg,'#263328','al bij de klant'],['Nog te leveren aan klanten',nlev,'#6D7F48','toegezegd, nog afleveren'],['Vrij te verkopen',vr,'#A8C688','nog niet verkocht']];
+ return `<div class="hero" style="grid-template-columns:1.1fr 1fr 1fr"><div><h1>Kas en voorraad · ${dag(rows('info')[0]?.Bijgewerkt||'')}</h1><div class="big"><span class="num" data-e="${kas}">€ 0</span> <small>in kas</small></div>
+ <p>${cn?`Ciropack moet nog ${eur(cn)} krijgen.`:'Ciropack en de stickers zijn betaald.'} Na de directeursvergoeding van eind januari blijft er <b>${eur(vrij)}</b> vrij over.</p></div>
+ <div class="bigcard" data-tip="Kassaldo ${eur(kas)} min nog te betalen ${eur(kas-vrij)} = ${eur(vrij)}. Hier kunnen we echt vrij over beschikken."><span>Vrij na alle verplichtingen</span><b class="num" data-e="${vrij}">€ 0</b><em>Na directeursvergoeding eind jan.</em><div class="mini"><i data-w="${Math.max(0,Math.min(100,vrij/kas*100))}"></i></div></div>
+ <div class="bigcard" data-tip="Toegezegd maar nog niet betaald. Komt dit binnen, dan stijgt de vrije kas naar ${eur(vrij+open)}."><span>Nog te ontvangen van klanten</span><b class="num" data-e="${open}">€ 0</b><em>${int(K('Open stuks'))} stuks · ${int(K('Open afspraken'))} afspraken</em><div class="mini"><i data-w="${Math.min(100,open/(vrij+open||1)*100)}"></i></div></div></div>
+ <div class="kpis">
+ <div class="k" data-tip="Directeursvergoeding, uit te betalen eind januari."><h3>Nog te betalen eind jan.</h3><b class="num" data-e="${K('Directeursvergoeding nog te betalen')}">€ 0</b><em>Directeursvergoeding</em></div>
+ <div class="k" data-tip="Betaalde btw op inkopen (${eur(K('Voorbelasting'))}) min ontvangen btw op verkopen (${eur(K('Btw ontvangen'))})."><h3>${btw<=0?'Btw terug te ontvangen':'Btw nog af te dragen'}</h3><b class="num" data-e="${Math.abs(btw)}">€ 0</b><em>Voorbelasting − ontvangen btw</em></div>
+ <div class="k" data-tip="${int(K('Voorraad stuks'))} stuks op voorraad (incl. toegezegde) × ${eur(K('Kostprijs per stuk'))} kostprijs."><h3>Voorraadwaarde</h3><b class="num" data-e="${K('Voorraadwaarde')}">€ 0</b><em>${int(K('Voorraad stuks'))} stuks à ${eur(K('Kostprijs per stuk'))}</em></div>
+ <div class="k" data-tip="${cn?`Nog te betalen: ${eur(cn)}.`:`Order van ${eur(K('Ciropack order incl btw'))} incl. btw is betaald.`} ${int(prod)} stuks besteld."><h3>Ciropack</h3><b style="color:${cn?'#a4472f':'#4F7E68'}">${cn?eur(cn):'Betaald ✓'}</b><em>${int(prod)} besteld en geleverd</em></div></div>
+ <div class="row c2b"><div class="card rv"><h2>Van founderinleg naar vrije kas</h2><div class="s">Alle bedragen incl. btw · tik op een balk</div><svg class="ch" id="ka-wf"></svg></div>
+ <div class="card rv"><h2>Voorraad: ${int(prod)} geproduceerd</h2><div class="s">Waar zijn de CanCycles?</div>
+ <div style="display:flex;height:34px;border-radius:8px;overflow:hidden;margin:26px 0 16px;background:#efece4" id="ka-sb">${st.map((s,i)=>`<div style="background:${s[2]};width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1);cursor:pointer" data-w="${s[1]/prod*100}" data-d="${i*120}" data-t="<b>${int(s[1])} stuks</b> · ${s[0]}<br>${pct(s[1]/prod,1)} van ${int(prod)} · ${s[3]}"></div>`).join('')}</div>
+ ${st.map(s=>`<div style="display:flex;align-items:center;gap:10px;padding:7px 0;font-size:14px;cursor:pointer" data-t="<b>${int(s[1])} stuks</b> · ${s[0]}<br>${pct(s[1]/prod,1)} van ${int(prod)} · ${s[3]}"><i style="width:14px;height:14px;border-radius:3px;background:${s[2]};flex:none"></i><b style="min-width:44px;font-size:18px" class="num" data-c="${s[1]}">0</b>${s[0]}</div>`).join('')}
+ <div class="note">Van de <b>${int(nlev)}</b> nog te leveren stuks is een deel al betaald: zorg dat die eerst worden afgeleverd.</div></div></div>
+ <div class="card rv" style="margin-top:14px"><h2>Inkopen en kosten</h2><div class="s">Geboekt in de administratie · tik op een regel</div>${kostenTabel()}</div>`;
+};
+P.kas.after=()=>{
+ $$('#pg [data-t]').forEach(t=>bind(t,()=>t.dataset.t));
+ const k=rows('kosten').slice().sort((a,b)=>b['Incl btw']-a['Incl btw']),groot=k.filter(r=>r['Incl btw']>=50),rest=k.filter(r=>r['Incl btw']<50).reduce((s,r)=>s+r['Incl btw'],0);
+ const kort=s=>String(s).split(/ factuur| –| \(| -/)[0];
+ const seg=[{n:'Founderinleg',v:K('Founderkapitaal'),c:'#6D7F48',t:`Ingelegd door ${int(K('Aantal founders'))} founders: ${int(K('Aantal inleggen van €10'))} inleggen van € 10, gemiddeld ${eur(K('Gemiddelde inleg'))} per founder.`},
+  {n:'Verkopen',v:K('Omzet incl btw'),c:'#A8C688',t:`Ontvangen voor ${int(K('Verkochte stuks'))} betaalde CanCycles (incl. btw).`},
+  ...groot.map(r=>({n:kort(r.Omschrijving),v:-r['Incl btw'],c:'#BC8E4A',t:r.Omschrijving})),
+  ...(rest?[{n:'Overige kosten',v:-rest,c:'#BC8E4A',t:k.filter(r=>r['Incl btw']<50).map(r=>r.Omschrijving).join('; ')}]:[]),
+  ...(K('Vergoeding bestuur')?[{n:'Vergoeding bestuur',v:-K('Vergoeding bestuur'),c:'#d6b37c',t:'Al uitbetaald.'}]:[]),
+  {n:'Kassaldo',v:K('Kassaldo'),c:'#263328',tot:1,t:'Wat er nu op de rekening staat.'},
+  ...(K('Ciropack nog te betalen')?[{n:'Ciropack nog',v:-K('Ciropack nog te betalen'),c:'#BC8E4A',t:'Nog te betalen aan Ciropack.'}]:[]),
+  {n:'Directeursvergoeding',lab:'Directeurs- vergoeding',v:-K('Directeursvergoeding nog te betalen'),c:'#d6b37c',t:'Uit te betalen eind januari.'},
+  {n:'Vrije kas',v:K('Kas na alle verplichtingen'),c:'#263328',tot:1,t:'Wat overblijft na alle verplichtingen.'}];
+ wfChart($('#ka-wf'),seg);
+};
+
+P.marketing=()=>{
+ const po=rows('posts').slice().sort((a,b)=>a.Datum<b.Datum?-1:1),inter=r=>(+r.Likes||0)+(+r.Reacties||0)+(+r['Shares/reposts']||0)+(+r.Opgeslagen||0),wg=K('Weergaven'),it=K('Interacties');
+ const best=po.slice().sort((a,b)=>(b.Weergaven||0)-(a.Weergaven||0))[0];
+ const parts=[['Likes',po.reduce((s,r)=>s+(+r.Likes||0),0),'#6D7F48'],['Reacties',po.reduce((s,r)=>s+(+r.Reacties||0),0),'#A8C688'],['Shares',po.reduce((s,r)=>s+(+r['Shares/reposts']||0),0),'#BC8E4A'],['Opgeslagen',po.reduce((s,r)=>s+(+r.Opgeslagen||0),0),'#263328']],pt=parts.reduce((s,p)=>s+p[1],0)||1;
+ return `<div class="hero" style="grid-template-columns:1.1fr 1fr"><div><h1>Marketing</h1><div class="big"><span class="num" data-c="${wg}">0</span> <small>weergaven</small></div>
+ <p>${int(K('Aantal posts'))} posts leverden <b>${int(it)} interacties</b> op: ${wg?((it/wg*100).toLocaleString(nl,{maximumFractionDigits:1})):0} per 100 weergaven. ${best?`Best bekeken: <b>${esc(best.Omschrijving.trim())}</b> (${dag(best.Datum)}, ${int(best.Weergaven)} weergaven).`:''}</p></div>
+ <div class="hk" style="margin-top:0;grid-template-columns:1fr 1fr"><div data-tip="Aantal volgers bij de laatste meting."><span>Volgers</span><b class="num" data-c="${K('Volgers nu')}">0</b></div><div data-tip="Gepubliceerde posts en stories."><span>Posts</span><b class="num" data-c="${K('Aantal posts')}">0</b></div>
+ <div data-tip="Likes, reacties, shares en opgeslagen."><span>Interacties</span><b class="num" data-c="${it}">0</b></div><div data-tip="Keren dat een post gedeeld of doorgeplaatst is."><span>Shares</span><b class="num" data-c="${K('Shares en reposts')}">0</b></div></div></div>
+ ${K('Voorbeeldposts')?`<div class="note" style="background:#fff4dc">Let op: er staan nog ${int(K('Voorbeeldposts'))} voorbeeldposts in de marketing-Excel.</div>`:''}
+ <div class="row c2b"><div class="card rv"><h2>Weergaven per post</h2><div class="s">Tik op een balk voor likes, reacties en shares</div><div id="mk-p" style="display:flex;align-items:flex-end;gap:10px;height:230px;margin-top:14px;border-bottom:1px solid #E6E2D8;padding-bottom:0"></div><div id="mk-l" style="display:flex;gap:10px;margin-top:6px"></div></div>
+ <div class="card rv"><h2>Soort interacties</h2><div class="s">${int(pt)} interacties in totaal</div>
+ <div style="display:flex;height:34px;border-radius:8px;overflow:hidden;margin:24px 0 14px;background:#efece4">${parts.filter(p=>p[1]).map((p,i)=>`<div style="background:${p[2]};width:0;transition:width 1.2s cubic-bezier(.2,.8,.2,1);cursor:pointer" data-w="${p[1]/pt*100}" data-d="${i*120}" data-t="<b>${p[0]}</b>: ${int(p[1])} (${pct(p[1]/pt)})"></div>`).join('')}</div>
+ ${parts.map(p=>`<div style="display:flex;align-items:center;gap:10px;padding:6px 0;font-size:14px"><i style="width:14px;height:14px;border-radius:3px;background:${p[2]}"></i><b style="min-width:36px;font-size:18px" class="num">${int(p[1])}</b>${p[0]}</div>`).join('')}
+ <div class="note">Shares en opgeslagen posts zorgen ervoor dat Instagram een post aan nieuwe mensen laat zien.</div></div></div>
+ <div class="card rv" style="margin-top:14px"><h2>Alle posts</h2><div class="s">Uit de marketing-Excel</div>
+ <table class="tb"><thead><tr><th>Datum</th><th class="hm">Platform</th><th class="hm">Type</th><th>Omschrijving</th><th class="r">Weergaven</th><th class="r">Interacties</th></tr></thead><tbody>
+ ${po.slice().reverse().map(r=>`<tr data-t="<b>${esc(r.Omschrijving)}</b><br>${int(r.Likes)} likes · ${int(r.Reacties)} reacties · ${int(r['Shares/reposts'])} shares · ${int(r.Opgeslagen)} opgeslagen"><td>${dag(r.Datum)}</td><td class="hm">${esc(r.Platform)}</td><td class="hm">${esc(r['Type post'])}</td><td>${esc(r.Omschrijving)}</td><td class="r">${int(r.Weergaven||0)}</td><td class="r">${int(inter(r))}</td></tr>`).join('')}</tbody></table></div>`;
+};
+P.marketing.after=()=>{
+ $$('#pg [data-t]').forEach(t=>bind(t,()=>t.dataset.t));
+ const po=rows('posts').slice().sort((a,b)=>a.Datum<b.Datum?-1:1),mx=Math.max(...po.map(r=>+r.Weergaven||0),1),el=$('#mk-p'),lb=$('#mk-l');
+ el.innerHTML=po.map((r,i)=>`<div style="flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;cursor:pointer" data-t="<b>${esc(r.Omschrijving)}</b> · ${esc(r['Type post'])}<br>${dag(r.Datum)} · ${int(r.Weergaven||0)} weergaven<br>${int(r.Likes)} likes · ${int(r.Reacties)} reacties · ${int(r['Shares/reposts'])} shares"><b style="font-size:12px;margin-bottom:4px" class="num">${int(r.Weergaven||0)}</b><i style="display:block;width:100%;max-width:70px;height:0;border-radius:6px 6px 0 0;background:${r['Type post']==='Story'?'#A8C688':'#6D7F48'};transition:height 1s cubic-bezier(.2,.8,.2,1)" data-h="${(r.Weergaven||0)/mx*85}"></i></div>`).join('');
+ lb.innerHTML=po.map(r=>`<div style="flex:1;text-align:center;font-size:11px;color:#8a9188;line-height:1.3">${dag(r.Datum)}<br>${esc(r['Type post'])}</div>`).join('');
+ $$('[data-t]',el).forEach(d=>bind(d,()=>d.dataset.t));
+ onShow(el,()=>$$('[data-h]',el).forEach((b,i)=>setTimeout(()=>b.style.height=b.dataset.h+'%',100+i*120)));
+};
+
+/* ---------- navigatie ---------- */
+const TABS=[['overzicht','Overzicht'],['founders','Founders'],['financieel','Financieel'],['sales','Sales'],['kas','Kas en voorraad'],['marketing','Marketing']];
+$('#tabs').innerHTML=TABS.map(t=>`<a href="#${t[0]}" data-p="${t[0]}">${t[1]}</a>`).join('');
+function go(){if(!D)return;const id=(location.hash.slice(1)||'overzicht');const p=P[id]?id:'overzicht';
+ $$('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));pinned=null;hide();
+ const pg=$('#pg');try{pg.innerHTML=P[p]();reveal(pg);P[p].after&&P[p].after()}catch(e){console.error(e);pg.innerHTML='<div class="card">Deze pagina kon niet worden geladen.</div>'}
+ const a=$(`#tabs a[data-p="${p}"]`);a&&a.scrollIntoView({block:'nearest',inline:'nearest'});}
+addEventListener('hashchange',()=>{go();scrollTo(0,0)});
+window.dashStart=d=>{D=d;const b=rows('info')[0]?.Bijgewerkt;if(b){const t=String(b).slice(11,16);$('#upd').textContent=dag(b)+' '+pd(b).getFullYear()+(t?' · '+t:'')}go()};
+}</script>
+<script>
+(function(){
+  const ENC = {"salt": "bvkAH+7x6UZMydQCh9uGMA==", "iter": 600000, "iv": "j9FhrJ09J5VUpjwQ", "ct": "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"};
+  const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const KEYNAME = 'loopnova-dash-key';
+  async function derive(pw){ const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveBits']);
+    return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2', hash:'SHA-256', salt:b64(ENC.salt), iterations:ENC.iter}, base, 256)); }
+  async function open(raw){ const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+    const pt = await crypto.subtle.decrypt({name:'AES-GCM', iv:b64(ENC.iv)}, key, b64(ENC.ct));
+    return JSON.parse(new TextDecoder().decode(pt)); }
+  function show(data){ document.getElementById('login').style.display = 'none'; document.getElementById('slot').style.display = 'block'; dashStart(data); }
+  function store(raw){ try { localStorage.setItem(KEYNAME, btoa(String.fromCharCode(...raw))); } catch(e){} }
+  (async () => { try { const s = localStorage.getItem(KEYNAME); if (s) show(await open(b64(s))); } catch(e){ try { localStorage.removeItem(KEYNAME); } catch(_){} } })();
+  document.getElementById('lgform').addEventListener('submit', async ev => { ev.preventDefault();
+    const btn = document.getElementById('go'), fout = document.getElementById('fout'); btn.disabled = true; fout.textContent = '';
+    try { const raw = await derive(document.getElementById('pw').value); const data = await open(raw);
+      if (document.getElementById('onthoud').checked) store(raw); show(data); }
+    catch(e){ fout.textContent = 'Onjuist wachtwoord. Probeer het opnieuw.'; }
+    btn.disabled = false; });
+  document.getElementById('uitloggen').addEventListener('click', ev => { ev.preventDefault(); try { localStorage.removeItem(KEYNAME); } catch(e){} location.hash=''; location.reload(); });
+})();
+</script>
+</body></html>
